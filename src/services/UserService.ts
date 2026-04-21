@@ -1,49 +1,41 @@
-import { HandleServiceResponseCustomError, ResponseStatus, ServiceResponse } from '$entities/Service';
-import { exclude, UserRegisterDTO, UserUpdateDTO } from '$entities/User';
-import Logger from '$pkg/logger';
-import * as UserRepository from '$repositories/UserRepository';
-import * as EzFilter from "@nodewave/prisma-ezfilter";
-import { Roles, User } from '../../generated/prisma/client';
+import { HandleServiceResponseCustomError, ResponseStatus, ServiceResponse } from "$entities/Service"
+import { exclude, UserCreateDTO, UserUpdateDTO } from "$entities/User"
+import Logger from "$pkg/logger"
+import * as UserRepository from "$repositories/UserRepository"
+import * as EzFilter from "@nodewave/prisma-ezfilter"
+import { Roles, User } from "../../generated/prisma/client"
 
 export type CreateResponse = User | {}
-export async function create(data: UserRegisterDTO): Promise<ServiceResponse<CreateResponse>> {
+export async function create(data: UserCreateDTO): Promise<ServiceResponse<CreateResponse>> {
     try {
         data.role = Roles.USER
         const user = await UserRepository.create(data)
         return {
             status: true,
-            data: user
+            data: user,
         }
     } catch (err) {
         Logger.error(`UserService.create`, {
             error: err,
-
         })
         return HandleServiceResponseCustomError("Internal Server Error", 500)
     }
 }
 
-
-export async function getAll(filters: EzFilter.FilteringQuery): Promise<ServiceResponse<
-    EzFilter.PaginatedResult<User[]> | {}
->> {
+export async function getAll(filters: EzFilter.FilteringQuery): Promise<ServiceResponse<EzFilter.PaginatedResult<User[]> | {}>> {
     try {
         const data = await UserRepository.getAll(filters)
         return {
             status: true,
-            data
+            data,
         }
     } catch (err) {
         Logger.error(`UserService.getAll`, {
             error: err,
-
         })
         return HandleServiceResponseCustomError("Internal Server Error", ResponseStatus.INTERNAL_SERVER_ERROR)
     }
 }
-
-
-
 
 export async function getById(id: string): Promise<ServiceResponse<User | {}>> {
     try {
@@ -53,7 +45,7 @@ export async function getById(id: string): Promise<ServiceResponse<User | {}>> {
 
         return {
             status: true,
-            data: exclude(user, "password")
+            data: exclude(user, "password"),
         }
     } catch (err) {
         Logger.error(`UserService.getById`, {
@@ -73,12 +65,11 @@ export async function update(id: string, data: UserUpdateDTO): Promise<ServiceRe
 
         return {
             status: true,
-            data: user
+            data: user,
         }
     } catch (err) {
         Logger.error(`UserService.update`, {
             error: err,
-
         })
         return HandleServiceResponseCustomError("Internal Server Error", ResponseStatus.INTERNAL_SERVER_ERROR)
     }
@@ -90,7 +81,7 @@ export async function deleteById(id: string): Promise<ServiceResponse<{}>> {
 
         return {
             status: true,
-            data: {}
+            data: {},
         }
     } catch (err) {
         Logger.error(`UserService.deleteByIds`, {
@@ -99,4 +90,3 @@ export async function deleteById(id: string): Promise<ServiceResponse<{}>> {
         return HandleServiceResponseCustomError("Internal Server Error", ResponseStatus.INTERNAL_SERVER_ERROR)
     }
 }
-

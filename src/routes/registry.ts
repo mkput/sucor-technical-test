@@ -1,9 +1,9 @@
-import ExampleBufferRoutes from "./ExampleBuffer";
-import UserRoutes from "./User";
+import UserRoutes from "./User"
+import VouchersRoutes from "./Vouchers"
 
 const RoutesRegistry = {
     UserRoutes,
-    ExampleBufferRoutes
-};
+    VouchersRoutes,
+}
 
-export default RoutesRegistry;
+export default RoutesRegistry
