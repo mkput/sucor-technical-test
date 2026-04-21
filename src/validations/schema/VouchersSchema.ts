@@ -7,7 +7,10 @@ export const VouchersSchema = z
         discount_value: z.number({ required_error: "discount_value is required" }),
         max_uses: z.number({ required_error: "max_uses is required" }),
         min_transaction_amount: z.number({ required_error: "min_transaction_amount is required" }),
-        expired_at: z.string({ required_error: "expired_at is required" }).datetime({ message: "expired_at must be a valid ISO 8601 datetime" }).transform((val) => new Date(val)),
+        expired_at: z
+            .string({ required_error: "expired_at is required" })
+            .datetime({ message: "expired_at must be a valid ISO 8601 datetime" })
+            .transform((val) => new Date(val)),
     })
     .strict()
     .superRefine((data, ctx) => {
@@ -19,3 +22,9 @@ export const VouchersSchema = z
             })
         }
     })
+
+export const ClaimVoucherSchema = z
+    .strictObject({
+        user_id: z.string({ required_error: "user_id is required" }),
+    })
+    .strict()

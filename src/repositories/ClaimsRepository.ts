@@ -5,8 +5,8 @@ import { FiltersVoucherClaims } from "$entities/Vouchers"
 import { prisma } from "$pkg/prisma"
 import { PaginationResult } from "$entities/Pagination"
 
-export async function Create(tx: Prisma.TransactionClient, data: ClaimDAO) {
-    return await tx.claims.create({
+export async function create(data: ClaimDAO) {
+    return await prisma.claims.create({
         data: {
             id: ulid(),
             user_id: data.user_id,
@@ -15,7 +15,7 @@ export async function Create(tx: Prisma.TransactionClient, data: ClaimDAO) {
     })
 }
 
-export async function UpdateStatus(tx: Prisma.TransactionClient, id: string, status: ClaimStatus) {
+export async function updateStatus(tx: Prisma.TransactionClient, id: string, status: ClaimStatus) {
     return await tx.claims.update({
         where: {
             id,
@@ -55,4 +55,52 @@ export async function getByVoucherId(voucherId: string, filters: FiltersVoucherC
         totalData,
         totalPage,
     }
+}
+
+export async function getUsesVoucher(voucherId: string) {
+    return await prisma.claims.count({
+        where: {
+            voucher_id: voucherId,
+        },
+    })
+}
+
+export async function getByUserIdAndVoucherId(userId: string, voucherId: string) {
+    return await prisma.claims.findUnique({
+        where: {
+            user_id_voucher_id: {
+                user_id: userId,
+                voucher_id: voucherId,
+            },
+        },
+    })
+}
+
+export async function createInTx(tx: Prisma.TransactionClient, data: ClaimDAO) {
+    return await tx.claims.create({
+        data: {
+            id: ulid(),
+            user_id: data.user_id,
+            voucher_id: data.voucher_id,
+        },
+    })
+}
+
+export async function getUsesVoucherInTx(tx: Prisma.TransactionClient, voucherId: string) {
+    return await tx.claims.count({
+        where: {
+            voucher_id: voucherId,
+        },
+    })
+}
+
+export async function getByUserIdAndVoucherIdInTx(tx: Prisma.TransactionClient, userId: string, voucherId: string) {
+    return await tx.claims.findUnique({
+        where: {
+            user_id_voucher_id: {
+                user_id: userId,
+                voucher_id: voucherId,
+            },
+        },
+    })
 }

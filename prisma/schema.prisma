@@ -55,7 +55,7 @@ model Vouchers {
 }
 
 enum ClaimStatus {
-  CLAIM
+  CLAIMED
   REDEEMED
 }
 
@@ -63,7 +63,7 @@ model Claims {
   id                String      @id @unique
   user_id           String
   voucher_id        String
-  status            ClaimStatus @default(CLAIM)
+  status            ClaimStatus @default(CLAIMED)
   original_amount   Int?
   discounted_amount Int?
   created_at        DateTime    @default(now())
@@ -73,5 +73,6 @@ model Claims {
   user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
   voucher Vouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade)
 
+  @@unique([user_id, voucher_id])
   @@map("claims")
 }

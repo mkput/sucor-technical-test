@@ -59,14 +59,44 @@ export async function seedAdmin(prisma: PrismaClient) {
         try {
             const hashedPassword = await Bun.password.hash("user123", "argon2id")
             console.log("Creating regular user...")
-            await prisma.user.create({
-                data: {
-                    id: ulid(),
-                    full_name: "User",
-                    password: hashedPassword,
-                    email: "user@test.com",
-                    role: Roles.USER,
-                },
+            await prisma.user.createMany({
+                data: [
+                    {
+                        id: ulid(),
+                        full_name: "User",
+                        email: "user1@test.com",
+                        password: hashedPassword,
+                        role: Roles.USER,
+                    },
+                    {
+                        id: ulid(),
+                        full_name: "User",
+                        email: "user2@test.com",
+                        password: hashedPassword,
+                        role: Roles.USER,
+                    },
+                    {
+                        id: ulid(),
+                        full_name: "User",
+                        email: "user3@test.com",
+                        password: hashedPassword,
+                        role: Roles.USER,
+                    },
+                    {
+                        id: ulid(),
+                        full_name: "User",
+                        email: "user4@test.com",
+                        password: hashedPassword,
+                        role: Roles.USER,
+                    },
+                    {
+                        id: ulid(),
+                        full_name: "User",
+                        email: "user5@test.com",
+                        password: hashedPassword,
+                        role: Roles.USER,
+                    },
+                ],
             })
             console.log("Regular user created successfully")
         } catch (error) {

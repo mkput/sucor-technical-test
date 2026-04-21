@@ -1,38 +1,38 @@
-import { Context, TypedResponse } from "hono"
+import { Request, Response } from "express"
 import * as VouchersService from "$services/VouchersService"
 import { handleServiceErrorWithResponse, response_created, response_success } from "$utils/response.utils"
 import { FiltersVoucherClaims, VouchersDTO } from "$entities/Vouchers"
 import { ClaimStatus } from "../../../generated/prisma/client"
 
-export async function create(c: Context): Promise<TypedResponse> {
-    const data: VouchersDTO = await c.req.json()
+export async function create(req: Request, res: Response): Promise<void> {
+    const data: VouchersDTO = req.body
 
     const serviceResponse = await VouchersService.create(data)
 
     if (!serviceResponse.status) {
-        return handleServiceErrorWithResponse(c, serviceResponse)
+        return handleServiceErrorWithResponse(res, serviceResponse)
     }
 
-    return response_created(c, serviceResponse.data, "Successfully created new Vouchers!")
+    return response_created(res, serviceResponse.data, "Successfully created new Vouchers!")
 }
 
-export async function getByCode(c: Context): Promise<TypedResponse> {
-    const code = c.req.param("code")
+export async function getByCode(req: Request, res: Response): Promise<void> {
+    const code = req.params.code as string
 
     const serviceResponse = await VouchersService.getByCode(code)
 
     if (!serviceResponse.status) {
-        return handleServiceErrorWithResponse(c, serviceResponse)
+        return handleServiceErrorWithResponse(res, serviceResponse)
     }
 
-    return response_success(c, serviceResponse.data, "Successfully fetched Vouchers by code!")
+    return response_success(res, serviceResponse.data, "Successfully fetched Vouchers by code!")
 }
 
-export async function getClaims(c: Context): Promise<TypedResponse> {
-    const voucherCode = c.req.param("code")
-    const page: number = Number(c.req.query("page")) || 1
-    const limit: number = Number(c.req.query("limit")) || 10
-    const status: ClaimStatus = c.req.query("status") as ClaimStatus
+export async function getClaims(req: Request, res: Response): Promise<void> {
+    const voucherCode = req.params.code as string
+    const page: number = Number(req.query.page) || 1
+    const limit: number = Number(req.query.limit) || 10
+    const status: ClaimStatus = req.query.status as ClaimStatus
 
     const filters: FiltersVoucherClaims = {
         page,
@@ -43,18 +43,31 @@ export async function getClaims(c: Context): Promise<TypedResponse> {
     const serviceResponse = await VouchersService.getClaims(voucherCode, filters)
 
     if (!serviceResponse.status) {
-        return handleServiceErrorWithResponse(c, serviceResponse)
+        return handleServiceErrorWithResponse(res, serviceResponse)
     }
 
-    return response_success(c, serviceResponse.data, "Successfully fetched Vouchers claims!")
+    return response_success(res, serviceResponse.data, "Successfully fetched Vouchers claims!")
 }
 
-export async function getReportSummary(c: Context): Promise<TypedResponse> {
+export async function getReportSummary(req: Request, res: Response): Promise<void> {
     const serviceResponse = await VouchersService.getReportSummary()
 
     if (!serviceResponse.status) {
-        return handleServiceErrorWithResponse(c, serviceResponse)
+        return handleServiceErrorWithResponse(res, serviceResponse)
     }
 
-    return response_success(c, serviceResponse.data, "Successfully fetched Vouchers report summary!")
+    return response_success(res, serviceResponse.data, "Successfully fetched Vouchers report summary!")
+}
+
+export async function claimVoucher(req: Request, res: Response): Promise<void> {
+    const voucherCode = req.params.code as string
+    const { user_id }: { user_id: string } = req.body
+
+    const serviceResponse = await VouchersService.claimVoucher(voucherCode, user_id)
+
+    if (!serviceResponse.status) {
+        return handleServiceErrorWithResponse(res, serviceResponse)
+    }
+
+    return response_created(res, serviceResponse.data, "Successfully claimed Voucher!")
 }

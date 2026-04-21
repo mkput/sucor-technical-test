@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'async_hooks';
-import { Context } from 'hono';
+import { Request } from 'express';
 import { ulid } from 'ulid';
 
 export interface TracerData {
@@ -14,13 +14,13 @@ export interface TracerData {
 export const tracerStorage = new AsyncLocalStorage<TracerData>();
 
 // Initialize tracer data
-export function initHttpTracerData(c: Context): TracerData {
+export function initHttpTracerData(req: Request): TracerData {
     const tracerData: TracerData = {
         spanId: ulid(),
-        resource: c.req.path || `${process.env.SERVICE_NAME}` || 'unknown',
+        resource: req.path || `${process.env.SERVICE_NAME}` || 'unknown',
         startTime: Date.now(),
-        method: c.req?.method,
-        url: c.req?.url
+        method: req.method,
+        url: req.url
     };
 
     return tracerData;

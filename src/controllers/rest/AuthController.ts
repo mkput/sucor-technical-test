@@ -1,15 +1,15 @@
 import { UserLoginDTO } from "$entities/User"
 import * as AuthService from "$services/AuthService"
 import { handleServiceErrorWithResponse, response_success } from "$utils/response.utils"
-import { Context, TypedResponse } from "hono"
+import { Request, Response } from "express"
 
-export async function login(c: Context): Promise<TypedResponse> {
-    const data: UserLoginDTO = await c.req.json()
+export async function login(req: Request, res: Response): Promise<void> {
+    const data: UserLoginDTO = req.body
     const serviceResponse = await AuthService.logIn(data)
 
     if (!serviceResponse.status) {
-        return handleServiceErrorWithResponse(c, serviceResponse)
+        return handleServiceErrorWithResponse(res, serviceResponse)
     }
 
-    return response_success(c, serviceResponse.data, "Successfully Logged In!")
+    return response_success(res, serviceResponse.data, "Successfully Logged In!")
 }

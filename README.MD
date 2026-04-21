@@ -1,13 +1,11 @@
-# Node Wave Base Repositories for Backend
-
 ## Tech Stacks
 
-- Language : TypeScript
-- Runtime : Bun
-- ORM : Prisma
-- Database : MySQL
-- HTTP Framework : Express
-- Logging : Winston + ELK Stack
+-   Language : TypeScript
+-   Runtime : Bun
+-   ORM : Prisma
+-   Database : Postgres
+-   HTTP Framework : Hono
+-   Logging : Winston + ELK Stack
 
 > [!NOTE]  
 >  As stated in Getting Started parts of our notion, don't forget to make sure that you have Node.js >= 16.14.2 and MySQL >= 8.0.3
@@ -16,13 +14,15 @@
 
 Clone this repository, and set up various things like :
 
-- run bootsrap.sh by doing : 
+-   run bootsrap.sh by doing :
+
 ```sh
-chmod +x bootstrap.sh 
+chmod +x bootstrap.sh
 ./bootstrap.sh
 ```
-- change auth mechanism to match project
-- update readme (delete this how to use part and change the title!)
+
+-   change auth mechanism to match project
+-   update readme (delete this how to use part and change the title!)
 
 > [!IMPORTANT]  
 >  Steps below are steps to run on project, this repo is only a base, not a fully runnable project, this repo only serve as a template! If you wish to try this repo and add more functionality, please create your own branch locally :)
@@ -89,167 +89,166 @@ bun start -- --service=rest
 > [!IMPORTANT]  
 > Steps below will only apply if you want to create basic crud functionalities :
 
-- Branch Out from develop
+-   Branch Out from develop
 
 ```
 git checkout -b <branch_name>
 ```
 
-- Create a new schema (if needed) on prisma/schema.prisma
+-   Create a new schema (if needed) on prisma/schema.prisma
 
-- Migrate the schema with :
+-   Migrate the schema with :
 
 ```
 bun prisma migrate dev --name <migration_name>
 ```
 
-- Create new entity on `/entities` folder
+-   Create new entity on `/entities` folder
 
-- Run this command for generating crud `controllers`, `service`, and `routes`
+-   Run this command for generating crud `controllers`, `service`, and `routes`
 
-  ```
-  bun run codegen -- --generate=crud
-  ```
+    ```
+    bun run codegen -- --generate=crud
+    ```
 
-  - From step above You will get prompted some data such as :
-    - entity name (fill out with your entity name, for example : User)
-    - schema name (fill out with schema name camel case, for example : user or userProfile)
+    -   From step above You will get prompted some data such as :
+        -   entity name (fill out with your entity name, for example : User)
+        -   schema name (fill out with schema name camel case, for example : user or userProfile)
 
 #### Without `codegen`
 
-- Branch out from develop
+-   Branch out from develop
 
 ```
 git checkout -b <branch_name>
 ```
 
-- Create a new schema (if needed) on prisma/schema.prisma
+-   Create a new schema (if needed) on prisma/schema.prisma
 
-- Migrate the schema with :
+-   Migrate the schema with :
 
 ```
 bun prisma migrate dev --name <migration_name>
 ```
 
-- Create new entity on `/entities` folder
+-   Create new entity on `/entities` folder
 
-- Create validation for that entities (for create and update if any) on `/validations` folder
+-   Create validation for that entities (for create and update if any) on `/validations` folder
 
-- Create the service layer on /services
+-   Create the service layer on /services
 
-- Create the data access layer on /repositories
+-   Create the data access layer on /repositories
 
-- Link it into controller in /controllers
+-   Link it into controller in /controllers
 
-- Create new routes file instance at /routes, for example `ProductRoutes.ts`
+-   Create new routes file instance at /routes, for example `ProductRoutes.ts`
 
-- Register the routes into registry (`routes/registry.ts`)
+-   Register the routes into registry (`routes/registry.ts`)
 
-- use the routes, with router.use(), for example :
+-   use the routes, with router.use(), for example :
 
-  ```js
-  router.use("/products", RoutesRegistry.productRoutes);
-  ```
+    ```js
+    router.use("/products", RoutesRegistry.productRoutes)
+    ```
 
-- Test in postman and document it with example
+-   Test in postman and document it with example
 
 ## Folder Structures Brief Explanation
 
 #### Apps and Servers
 
-- `/app`
+-   `/app`
 
-  This contains app inilization for different communication protocol, files inside this directory is responsible to starting up the communcation protocol based server
+    This contains app inilization for different communication protocol, files inside this directory is responsible to starting up the communcation protocol based server
 
-  Default app is rest, if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to instance.ts
+    Default app is rest, if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to instance.ts
 
-  This also apply for other instance that can be spin up within single repository like `pub/sub consumer` or `cron`.
+    This also apply for other instance that can be spin up within single repository like `pub/sub consumer` or `cron`.
 
-- `/server`
+-   `/server`
 
-  This contains server initialization for different communication
-  protocol server, file inside this directory will responsible to hold the configuration needed, like the the server initialization, dependencies for this communcation protocol etc.
+    This contains server initialization for different communication
+    protocol server, file inside this directory will responsible to hold the configuration needed, like the the server initialization, dependencies for this communcation protocol etc.
 
-  if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to the instance.ts
+    if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to the instance.ts
 
 > [!IMPORTANT]  
 > After you add both app and server, configure it to be receivable my the command line argument, by adding the app function and argument into the if condition inside `src/index.ts`
 
 #### Entities
 
-- `/entity`
+-   `/entity`
 
-  Files inside this directory, will hold various `interfaces` or `types`, needed for data transfer and access (DTOs and DAOs), in this directory, we follow the Domain-Driven pattern, where it will easily transalates to each domain means each table on db.
+    Files inside this directory, will hold various `interfaces` or `types`, needed for data transfer and access (DTOs and DAOs), in this directory, we follow the Domain-Driven pattern, where it will easily transalates to each domain means each table on db.
 
-  Or maybe in other case, you can also specify global types that is used everywhere in the code, like `Service.ts` that we currently have and `Query.ts` entities, this means to hold all types related to service responses and dynamic query arguments and also pagination result.
+    Or maybe in other case, you can also specify global types that is used everywhere in the code, like `Service.ts` that we currently have and `Query.ts` entities, this means to hold all types related to service responses and dynamic query arguments and also pagination result.
 
 #### Packages and Utils
 
-- `/pkg`
+-   `/pkg`
 
-  This dir is simple, you categorize 3rd party integration inside of this dir, you can also define types spesific to this 3rd party inside here, so the common practice is something like :
+    This dir is simple, you categorize 3rd party integration inside of this dir, you can also define types spesific to this 3rd party inside here, so the common practice is something like :
 
-  ```
-    - pkg
-        - package name
-            - index.ts -> package instance (use singleton if possible please)
-            - interfaces.ts -> for package spesific typing
-            - utils.ts  -> for utility functions
-            - ... methodspecific.ts -> for specific sub-functionality, e.g: coreAPI.ts in midtrans pkg only holds functions needed to do payment through midtrans's Core API
-  ```
+    ```
+      - pkg
+          - package name
+              - index.ts -> package instance (use singleton if possible please)
+              - interfaces.ts -> for package spesific typing
+              - utils.ts  -> for utility functions
+              - ... methodspecific.ts -> for specific sub-functionality, e.g: coreAPI.ts in midtrans pkg only holds functions needed to do payment through midtrans's Core API
+    ```
 
-  We make it in this structure so it will be clear that all of this belongs to specific 3rd party.
+    We make it in this structure so it will be clear that all of this belongs to specific 3rd party.
 
-- `/utils`
+-   `/utils`
 
-  This dir will holds utility function that are needed for helpers globally, like string manipulation, dates manipulation etc
+    This dir will holds utility function that are needed for helpers globally, like string manipulation, dates manipulation etc
 
 #### Controllers and Services
 
-- `/controllers`
-  Here, we also follow domain based filenaming, so each domain will have 1 controller, with the responsibility in controller, only limited to
+-   `/controllers`
+    Here, we also follow domain based filenaming, so each domain will have 1 controller, with the responsibility in controller, only limited to
 
-  - Retrieve and parse the request.
-  - Call service function
-  - Return the response.
+    -   Retrieve and parse the request.
+    -   Call service function
+    -   Return the response.
 
-- `/services`
+-   `/services`
 
 Here, we also follow domain based file naming, each domain will have 1 services, and maybe 1 helper service if needed, with the responsibility in service is only to do business logics Please never mix up 3rd party integration here, as we already have the package for that, unless the 3rd party will also have controllers (like midtrans callback).
 
 #### Routes, Validations and Middlewares
 
-- `/repository`
-Here we defined the layer to call db, cache or other data sources, this part of code structure is intended to be reusable across services.
+-   `/repository`
+    Here we defined the layer to call db, cache or other data sources, this part of code structure is intended to be reusable across services.
 
-- `/routes`
+-   `/routes`
 
-  This folders mainly has 3 parts
+    This folders mainly has 3 parts
 
-  1. Domain based files ( e.g. : `ProductRoutes.ts` ), will contains all of the routings by domain
-  2. `RoutesRegistry.ts`, we pool all the routes exports here
-  3. index.ts -> we attach all the routes, pooled from `RoutesRegistry.ts` here
+    1. Domain based files ( e.g. : `ProductRoutes.ts` ), will contains all of the routings by domain
+    2. `RoutesRegistry.ts`, we pool all the routes exports here
+    3. index.ts -> we attach all the routes, pooled from `RoutesRegistry.ts` here
 
-- `/validations`
+-   `/validations`
 
-  Domain based, serve as a middleware, contains validation for any operation that involves sending request body, normally you will create the validation here,
-  and use it on routes as a `middleware`.
+    Domain based, serve as a middleware, contains validation for any operation that involves sending request body, normally you will create the validation here,
+    and use it on routes as a `middleware`.
 
-  > [!IMPORTANT]
-  > For basic validations , use `codegen` with this command : bun run codegen -- --generate=validation, ask to other team members for guidance
+    > [!IMPORTANT]
+    > For basic validations , use `codegen` with this command : bun run codegen -- --generate=validation, ask to other team members for guidance
 
-  > [!WARNING]  
-  > Don't use validation function inside controllers because it will cause an error if you do so.
+    > [!WARNING]  
+    > Don't use validation function inside controllers because it will cause an error if you do so.
 
-- `/middlewares`
+-   `/middlewares`
 
-  Here contains middlewares that can be used in the `/server/` directory or that can be used globally inside many routes, for example we have
-  `authMiddleware` for JWT authentication, `morganMiddleware` for http logging.
+    Here contains middlewares that can be used in the `/server/` directory or that can be used globally inside many routes, for example we have
+    `authMiddleware` for JWT authentication, `morganMiddleware` for http logging.
 
+## Packages made by Nodewave Used in this base :
 
-## Packages made by Nodewave Used in this base : 
+We have our own package to handle filtering in prisma and HTML `<table>` components into xlsx, please check it out here :
 
-We have our own package to handle filtering in prisma and HTML `<table>` components into xlsx, please check it out here : 
-
-- [@nodewave/prisma-ezfilter](https://www.npmjs.com/package/@nodewave/prisma-ezfilter)
-- [@nodewave/table-to-xlsx](https://www.npmjs.com/package/@nodewave/table-to-xlsx)
+-   [@nodewave/prisma-ezfilter](https://www.npmjs.com/package/@nodewave/prisma-ezfilter)
+-   [@nodewave/table-to-xlsx](https://www.npmjs.com/package/@nodewave/table-to-xlsx)

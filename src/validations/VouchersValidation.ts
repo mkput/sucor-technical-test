@@ -1,16 +1,16 @@
-import { Context, Next } from "hono"
 import { response_bad_request } from "$utils/response.utils"
 import { VouchersDTO } from "$entities/Vouchers"
 import * as Helpers from "./helper"
-import { VouchersSchema } from "./schema/VouchersSchema"
+import { ClaimVoucherSchema, VouchersSchema } from "./schema/VouchersSchema"
 import { prisma } from "$pkg/prisma"
+import { NextFunction, Request, Response } from "express"
 
-export async function validateVouchersSchema(c: Context, next: Next) {
-    const data: VouchersDTO = await c.req.json()
+export async function validateVouchersSchema(req: Request, res: Response, next: NextFunction) {
+    const data: VouchersDTO = req.body
     let invalidFields: Helpers.ErrorStructure[] = Helpers.validateSchema(VouchersSchema, data)
 
     if (invalidFields.length > 0) {
-        return response_bad_request(c, "Validation Error", invalidFields)
+        return response_bad_request(res, "Validation Error", invalidFields)
     }
 
     const voucherCodeExist = await prisma.vouchers.findUnique({
@@ -24,8 +24,32 @@ export async function validateVouchersSchema(c: Context, next: Next) {
     }
 
     if (invalidFields.length > 0) {
-        return response_bad_request(c, "Validation Error", invalidFields)
+        return response_bad_request(res, "Validation Error", invalidFields)
     }
 
-    await next()
+    next()
+}
+
+export async function validateClaimVoucherSchema(req: Request, res: Response, next: NextFunction) {
+    const data: { user_id: string } = req.body
+    let invalidFields: Helpers.ErrorStructure[] = Helpers.validateSchema(ClaimVoucherSchema, data)
+
+    if (invalidFields.length > 0) {
+        return response_bad_request(res, "Validation Error", invalidFields)
+    }
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: data.user_id,
+        },
+    })
+    if (!user) {
+        return response_bad_request(res, "Validation Error", [{ field: "user_id", message: "User not found" }])
+    }
+
+    if (invalidFields.length > 0) {
+        return response_bad_request(res, "Validation Error", invalidFields)
+    }
+
+    next()
 }

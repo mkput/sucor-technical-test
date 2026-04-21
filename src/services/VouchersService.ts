@@ -5,6 +5,14 @@ import { HandleServiceResponseCustomError, HandleServiceResponseSuccess, Respons
 import Logger from "$pkg/logger"
 import * as ClaimsRepository from "$repositories/ClaimsRepository"
 import { PaginationResult } from "$entities/Pagination"
+import { ClaimDAO } from "$entities/Claims"
+import { prisma } from "$pkg/prisma"
+
+class VoucherClaimError extends Error {
+    constructor(public message: string, public code: number) {
+        super(message)
+    }
+}
 
 export async function create(data: VouchersDTO): Promise<ServiceResponse<Vouchers | {}>> {
     try {
@@ -58,6 +66,41 @@ export async function getReportSummary(): Promise<ServiceResponse<VouchersReport
         Logger.error(`VouchersService.getReportSummary`, {
             error: err,
         })
+        return HandleServiceResponseCustomError("Internal Server Error", 500)
+    }
+}
+
+export async function claimVoucher(voucherCode: string, user_id: string): Promise<ServiceResponse<Claims | {}>> {
+    try {
+        const claims = await prisma.$transaction(async (tx) => {
+            //row-level lock on the voucher
+            const voucher = await VouchersRepository.lockByCode(tx, voucherCode)
+            if (!voucher) throw new VoucherClaimError("Invalid Voucher Code", ResponseStatus.NOT_FOUND)
+
+            if (voucher.expired_at < new Date()) throw new VoucherClaimError("Voucher has expired", ResponseStatus.BAD_REQUEST)
+
+            const existingClaim = await ClaimsRepository.getByUserIdAndVoucherIdInTx(tx, user_id, voucher.id)
+            if (existingClaim) throw new VoucherClaimError("Voucher already claimed", ResponseStatus.BAD_REQUEST)
+
+            // Count is read inside the lock — guaranteed to reflect all committed claims
+            const voucherUses = await ClaimsRepository.getUsesVoucherInTx(tx, voucher.id)
+            if (voucherUses >= voucher.max_uses) throw new VoucherClaimError("Voucher has reached the maximum uses", ResponseStatus.BAD_REQUEST)
+
+            const claimData: ClaimDAO = {
+                user_id: user_id,
+                voucher_id: voucher.id,
+            }
+
+            return await ClaimsRepository.createInTx(tx, claimData)
+        })
+
+        return HandleServiceResponseSuccess(claims)
+    } catch (err) {
+        if (err instanceof VoucherClaimError) {
+            return HandleServiceResponseCustomError(err.message, err.code)
+        }
+
+        Logger.error(`VouchersService.claimVoucher`, { error: err })
         return HandleServiceResponseCustomError("Internal Server Error", 500)
     }
 }

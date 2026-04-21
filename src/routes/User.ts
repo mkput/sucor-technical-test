@@ -1,32 +1,17 @@
-
 import * as UserController from "$controllers/rest/UserController";
 import * as Validations from "$validations/UserValidation";
-import { Hono } from "hono";
+import { Router } from "express";
 
-const UserRoutes = new Hono();
+const UserRoutes = Router();
 
+UserRoutes.get("/", UserController.getAll)
 
-UserRoutes.get("/",
-    UserController.getAll
-)
+UserRoutes.get("/:id", UserController.getById)
 
+UserRoutes.post("/", Validations.validateCreateDTO, UserController.create)
 
-UserRoutes.get("/:id",
-    UserController.getById
-)
+UserRoutes.put("/:id", UserController.update)
 
-
-UserRoutes.post("/",
-    Validations.validateCreateDTO,
-    UserController.create
-)
-
-UserRoutes.put("/:id",
-    UserController.update
-)
-
-UserRoutes.delete("/:id",
-    UserController.deleteById
-)
+UserRoutes.delete("/:id", UserController.deleteById)
 
 export default UserRoutes

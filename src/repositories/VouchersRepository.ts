@@ -1,5 +1,6 @@
 import { prisma } from "$pkg/prisma"
 import { VouchersDTO } from "$entities/Vouchers"
+import { Prisma, Vouchers } from "../../generated/prisma/client"
 
 export async function create(data: VouchersDTO) {
     return await prisma.vouchers.create({
@@ -13,6 +14,13 @@ export async function getByCode(code: string) {
             code,
         },
     })
+}
+
+export async function lockByCode(tx: Prisma.TransactionClient, code: string): Promise<Vouchers | null> {
+    const result = await tx.$queryRaw<Vouchers[]>`
+        SELECT * FROM vouchers WHERE code = ${code} FOR UPDATE
+    `
+    return result[0] ?? null
 }
 
 export async function getReportSummary() {
