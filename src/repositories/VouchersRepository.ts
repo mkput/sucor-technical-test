@@ -29,8 +29,8 @@ export async function getReportSummary() {
             v.code,
             COUNT(c.id)::int AS total_claims,
             COUNT(c.id) FILTER (WHERE c.status = 'REDEEMED')::int AS total_redeemed,
-            SUM(c.discounted_amount)::float AS total_discounted_granted,
-            AVG(c.discounted_amount)::float AS average_discounted_granted
+            SUM(c.discount_applied)::float AS total_discounted_granted,
+            AVG(c.discount_applied)::float AS average_discounted_granted
         FROM vouchers v
         LEFT JOIN claims c ON v.id = c.voucher_id
         GROUP BY v.id

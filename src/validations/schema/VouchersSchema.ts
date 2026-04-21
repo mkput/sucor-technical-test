@@ -28,3 +28,10 @@ export const ClaimVoucherSchema = z
         user_id: z.string({ required_error: "user_id is required" }),
     })
     .strict()
+
+export const RedeemVoucherSchema = z
+    .strictObject({
+        user_id: z.string({ required_error: "user_id is required" }),
+        transaction_amount: z.number({ required_error: "transaction_amount is required" }),
+    })
+    .strict()

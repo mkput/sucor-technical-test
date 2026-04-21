@@ -1,6 +1,6 @@
 import { ulid } from "ulid"
 import { Claims, ClaimStatus, Prisma } from "../../generated/prisma/client"
-import { ClaimDAO } from "$entities/Claims"
+import { ClaimDAO, RedeemClaimDAO } from "$entities/Claims"
 import { FiltersVoucherClaims } from "$entities/Vouchers"
 import { prisma } from "$pkg/prisma"
 import { PaginationResult } from "$entities/Pagination"
@@ -11,17 +11,6 @@ export async function create(data: ClaimDAO) {
             id: ulid(),
             user_id: data.user_id,
             voucher_id: data.voucher_id,
-        },
-    })
-}
-
-export async function updateStatus(tx: Prisma.TransactionClient, id: string, status: ClaimStatus) {
-    return await tx.claims.update({
-        where: {
-            id,
-        },
-        data: {
-            status,
         },
     })
 }
@@ -101,6 +90,18 @@ export async function getByUserIdAndVoucherIdInTx(tx: Prisma.TransactionClient, 
                 user_id: userId,
                 voucher_id: voucherId,
             },
+        },
+    })
+}
+
+export async function redeemVoucher(voucherClaimId: string, data: RedeemClaimDAO) {
+    return await prisma.claims.update({
+        where: {
+            id: voucherClaimId,
+        },
+        data: {
+            ...data,
+            status: ClaimStatus.REDEEMED,
         },
     })
 }

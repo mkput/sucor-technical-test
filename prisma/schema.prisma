@@ -60,15 +60,16 @@ enum ClaimStatus {
 }
 
 model Claims {
-  id                String      @id @unique
-  user_id           String
-  voucher_id        String
-  status            ClaimStatus @default(CLAIMED)
-  original_amount   Int?
-  discounted_amount Int?
-  created_at        DateTime    @default(now())
-  updated_at        DateTime    @updatedAt
-  redeemed_at       DateTime?
+  id               String      @id @unique
+  user_id          String
+  voucher_id       String
+  status           ClaimStatus @default(CLAIMED)
+  original_amount  Int?
+  discount_applied Int?
+  final_amount     Int?
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+  redeemed_at      DateTime?
 
   user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
   voucher Vouchers @relation(fields: [voucher_id], references: [id], onDelete: Cascade)
