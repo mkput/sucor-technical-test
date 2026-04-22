@@ -1,254 +1,182 @@
-## Tech Stacks
+# Sucor Technical Test — REST API
 
--   Language : TypeScript
--   Runtime : Bun
--   ORM : Prisma
--   Database : Postgres
--   HTTP Framework : Hono
--   Logging : Winston + ELK Stack
+Voucher management REST API built as part of a technical assessment.
 
-> [!NOTE]  
->  As stated in Getting Started parts of our notion, don't forget to make sure that you have Node.js >= 16.14.2 and MySQL >= 8.0.3
+---
 
-## How to use
+## Tech Stack
 
-Clone this repository, and set up various things like :
+| Layer              | Technology                  |
+| ------------------ | --------------------------- |
+| Language           | TypeScript                  |
+| Runtime            | Bun                         |
+| HTTP Framework     | Express v5                  |
+| ORM                | Prisma                      |
+| Database           | PostgreSQL 16               |
+| Cache / Rate Limit | Redis 7 (ioredis)           |
+| Auth               | JWT (jsonwebtoken)          |
+| Logging            | Winston + Daily Rotate File |
+| Validation         | Zod                         |
+| Containerization   | Docker + Docker Compose     |
 
--   run bootsrap.sh by doing :
+---
 
-```sh
-chmod +x bootstrap.sh
-./bootstrap.sh
+## Prerequisites
+
+### Manual (local)
+
+-   [Bun](https://bun.sh) >= 1.0
+-   PostgreSQL >= 14
+-   Redis >= 6
+
+### Via Docker
+
+-   [Docker](https://docs.docker.com/get-docker/) >= 24
+-   Docker Compose plugin (`docker compose` — not `docker-compose`)
+
+---
+
+## Environment Variables
+
+Copy `example.env` to `.env` and fill in the values:
+
+```bash
+cp example.env .env
 ```
 
--   change auth mechanism to match project
--   update readme (delete this how to use part and change the title!)
+| Variable              | Description                       | Example                                                      |
+| --------------------- | --------------------------------- | ------------------------------------------------------------ |
+| `DATABASE_URL`        | PostgreSQL connection string      | `postgres://user:pass@localhost:5432/dbname?sslmode=disable` |
+| `SHADOW_DATABASE_URL` | Shadow DB for Prisma migrate dev  | same host, different DB name                                 |
+| `PORT`                | Port the server listens on        | `3000`                                                       |
+| `JWT_SECRET`          | Secret key for signing JWT tokens | any long random string                                       |
+| `ENVIRONMENT`         | Runtime environment               | `dev` / `production`                                         |
+| `ALLOWED_ORIGINS`     | CORS allowed origins              | `*` or `https://yourdomain.com`                              |
+| `SERVICE_NAME`        | Service identifier for logs       | `base_project`                                               |
+| `SERVICE_VERSION`     | Service version for logs          | `v0.0.1`                                                     |
+| `REDIS_HOST`          | Redis hostname                    | `localhost`                                                  |
+| `REDIS_PORT`          | Redis port                        | `6379`                                                       |
+| `REDIS_USERNAME`      | Redis username                    | `default`                                                    |
+| `REDIS_PASSWORD`      | Redis password                    | `secret`                                                     |
+| `REDIS_DB`            | Redis database index              | `0`                                                          |
 
-> [!IMPORTANT]  
->  Steps below are steps to run on project, this repo is only a base, not a fully runnable project, this repo only serve as a template! If you wish to try this repo and add more functionality, please create your own branch locally :)
+---
 
-## Steps To Run Project Locally
+## Running Manually (Local)
 
-```
-git checkout develop
-```
+### 1. Install dependencies
 
-Install dependencies with :
-
-```powershell
+```bash
 bun install
 ```
 
-Prepare the code checking on commit with:
+### 2. Set up environment
 
-```powershell
-bun run prepare
+```bash
+cp example.env .env
+# Edit .env — set DATABASE_URL, REDIS_HOST, JWT_SECRET, etc.
 ```
 
-Get .env value, and change db connection url in .env
+### 3. Generate Prisma client
 
-Run prisma db migration with :
-
-```powershell
-bun prisma migrate --name <migration_name>
+```bash
+bun run migrate:generate
 ```
 
-Run seeder for admin user :
+### 4. Run database migrations
 
-> [!IMPORTANT]  
-> Delete this part on your repository in case there is no seeder available on your codebase.
+```bash
+bun run migrate:dev
+```
 
-```powershell
+### 5. (Optional) Seed initial data
+
+```bash
 bun run seed
 ```
 
-## Running The App
+### 6. Start the server
 
-This base app was meant to have several different implementation, for now we just have a REST API Server, but if we happen to
-have more like grpc, cron, or maybe pub-sub consumer, we can register it too the
-`/app` and `/server` folder
+Development mode (hot-reload):
 
-and register the command into the `/src/index.ts` as the argument of choice
-
-By Default, to run the app with hot-reload simply run
-
-```
+```bash
 bun run dev -- --service=rest
 ```
 
-If you want to start the build version, run it with :
+Production mode:
 
-```
-bun start -- --service=rest
-```
-
-## Creating new features / endpoint
-
-#### Using `codegen` for Basic CRUD
-
-> [!IMPORTANT]  
-> Steps below will only apply if you want to create basic crud functionalities :
-
--   Branch Out from develop
-
-```
-git checkout -b <branch_name>
+```bash
+bun run start -- --service=rest
 ```
 
--   Create a new schema (if needed) on prisma/schema.prisma
+The API will be available at `http://localhost:<PORT>`.
 
--   Migrate the schema with :
+---
 
-```
-bun prisma migrate dev --name <migration_name>
-```
+## Running via Docker
 
--   Create new entity on `/entities` folder
+No local Bun, PostgreSQL, or Redis installation needed. Everything runs inside containers.
 
--   Run this command for generating crud `controllers`, `service`, and `routes`
+### 1. Clone the repository
 
-    ```
-    bun run codegen -- --generate=crud
-    ```
-
-    -   From step above You will get prompted some data such as :
-        -   entity name (fill out with your entity name, for example : User)
-        -   schema name (fill out with schema name camel case, for example : user or userProfile)
-
-#### Without `codegen`
-
--   Branch out from develop
-
-```
-git checkout -b <branch_name>
+```bash
+git clone <repo-url>
+cd sucor_techincal_test
 ```
 
--   Create a new schema (if needed) on prisma/schema.prisma
+### 2. (Optional) Override default values
 
--   Migrate the schema with :
+The compose file ships with working defaults. To override sensitive values, create a `.env` file:
+
+```bash
+JWT_SECRET=your_secret_here
+REDIS_PASSWORD=your_redis_password
+```
+
+> If no `.env` is present, the compose defaults are used and the service will still start correctly.
+
+### 3. Build and start all services
+
+```bash
+docker compose up --build
+```
+
+This single command will:
+
+1. Build the app image
+2. Start PostgreSQL and Redis
+3. Wait for both to be healthy
+4. Run `prisma migrate deploy` automatically
+5. Start the REST API server
+
+### 4. Access the API
 
 ```
-bun prisma migrate dev --name <migration_name>
+http://localhost:3001
 ```
 
--   Create new entity on `/entities` folder
+### Useful Docker commands
 
--   Create validation for that entities (for create and update if any) on `/validations` folder
+```bash
+# Run in background
+docker compose up --build -d
 
--   Create the service layer on /services
+# View app logs only
+docker compose logs -f app
 
--   Create the data access layer on /repositories
+# Stop all services
+docker compose down
 
--   Link it into controller in /controllers
+# Stop and remove volumes (full reset)
+docker compose down -v
+```
 
--   Create new routes file instance at /routes, for example `ProductRoutes.ts`
+### Port mapping
 
--   Register the routes into registry (`routes/registry.ts`)
+| Service    | Container port | Host port |
+| ---------- | -------------- | --------- |
+| App        | 3000           | **3001**  |
+| PostgreSQL | 5432           | **5433**  |
+| Redis      | 6379           | **6380**  |
 
--   use the routes, with router.use(), for example :
-
-    ```js
-    router.use("/products", RoutesRegistry.productRoutes)
-    ```
-
--   Test in postman and document it with example
-
-## Folder Structures Brief Explanation
-
-#### Apps and Servers
-
--   `/app`
-
-    This contains app inilization for different communication protocol, files inside this directory is responsible to starting up the communcation protocol based server
-
-    Default app is rest, if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to instance.ts
-
-    This also apply for other instance that can be spin up within single repository like `pub/sub consumer` or `cron`.
-
--   `/server`
-
-    This contains server initialization for different communication
-    protocol server, file inside this directory will responsible to hold the configuration needed, like the the server initialization, dependencies for this communcation protocol etc.
-
-    if you want to add more , you can add it by naming it something like `<protocol>.ts` , e.g. : `grpc.ts` , add it to the instance.ts
-
-> [!IMPORTANT]  
-> After you add both app and server, configure it to be receivable my the command line argument, by adding the app function and argument into the if condition inside `src/index.ts`
-
-#### Entities
-
--   `/entity`
-
-    Files inside this directory, will hold various `interfaces` or `types`, needed for data transfer and access (DTOs and DAOs), in this directory, we follow the Domain-Driven pattern, where it will easily transalates to each domain means each table on db.
-
-    Or maybe in other case, you can also specify global types that is used everywhere in the code, like `Service.ts` that we currently have and `Query.ts` entities, this means to hold all types related to service responses and dynamic query arguments and also pagination result.
-
-#### Packages and Utils
-
--   `/pkg`
-
-    This dir is simple, you categorize 3rd party integration inside of this dir, you can also define types spesific to this 3rd party inside here, so the common practice is something like :
-
-    ```
-      - pkg
-          - package name
-              - index.ts -> package instance (use singleton if possible please)
-              - interfaces.ts -> for package spesific typing
-              - utils.ts  -> for utility functions
-              - ... methodspecific.ts -> for specific sub-functionality, e.g: coreAPI.ts in midtrans pkg only holds functions needed to do payment through midtrans's Core API
-    ```
-
-    We make it in this structure so it will be clear that all of this belongs to specific 3rd party.
-
--   `/utils`
-
-    This dir will holds utility function that are needed for helpers globally, like string manipulation, dates manipulation etc
-
-#### Controllers and Services
-
--   `/controllers`
-    Here, we also follow domain based filenaming, so each domain will have 1 controller, with the responsibility in controller, only limited to
-
-    -   Retrieve and parse the request.
-    -   Call service function
-    -   Return the response.
-
--   `/services`
-
-Here, we also follow domain based file naming, each domain will have 1 services, and maybe 1 helper service if needed, with the responsibility in service is only to do business logics Please never mix up 3rd party integration here, as we already have the package for that, unless the 3rd party will also have controllers (like midtrans callback).
-
-#### Routes, Validations and Middlewares
-
--   `/repository`
-    Here we defined the layer to call db, cache or other data sources, this part of code structure is intended to be reusable across services.
-
--   `/routes`
-
-    This folders mainly has 3 parts
-
-    1. Domain based files ( e.g. : `ProductRoutes.ts` ), will contains all of the routings by domain
-    2. `RoutesRegistry.ts`, we pool all the routes exports here
-    3. index.ts -> we attach all the routes, pooled from `RoutesRegistry.ts` here
-
--   `/validations`
-
-    Domain based, serve as a middleware, contains validation for any operation that involves sending request body, normally you will create the validation here,
-    and use it on routes as a `middleware`.
-
-    > [!IMPORTANT]
-    > For basic validations , use `codegen` with this command : bun run codegen -- --generate=validation, ask to other team members for guidance
-
-    > [!WARNING]  
-    > Don't use validation function inside controllers because it will cause an error if you do so.
-
--   `/middlewares`
-
-    Here contains middlewares that can be used in the `/server/` directory or that can be used globally inside many routes, for example we have
-    `authMiddleware` for JWT authentication, `morganMiddleware` for http logging.
-
-## Packages made by Nodewave Used in this base :
-
-We have our own package to handle filtering in prisma and HTML `<table>` components into xlsx, please check it out here :
-
--   [@nodewave/prisma-ezfilter](https://www.npmjs.com/package/@nodewave/prisma-ezfilter)
--   [@nodewave/table-to-xlsx](https://www.npmjs.com/package/@nodewave/table-to-xlsx)
+> Host ports are shifted to avoid conflicts with locally running services.
