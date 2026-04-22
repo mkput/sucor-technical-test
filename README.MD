@@ -180,3 +180,33 @@ docker compose down -v
 | Redis      | 6379           | **6380**  |
 
 > Host ports are shifted to avoid conflicts with locally running services.
+
+---
+
+## Running Tests via Docker
+
+### If the containers are already running (`docker compose up`)
+
+```bash
+# Run all tests
+docker compose exec app bun run test
+
+# Unit tests only
+docker compose exec app bun run test:unit
+
+# Integration / concurrent tests only
+docker compose exec app bun run test:integration
+```
+
+### If the containers are not running
+
+```bash
+docker compose run --rm app bun run test
+```
+
+`--rm` removes the temporary container automatically after the test run finishes.
+
+| Scenario | Command |
+|---|---|
+| Containers already up | `docker compose exec app bun run test` |
+| Containers not running | `docker compose run --rm app bun run test` |
